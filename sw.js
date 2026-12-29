@@ -1,4 +1,4 @@
-const CACHE_NAME = 'administration-v5';
+const CACHE_NAME = 'administration-v6';
 const ASSETS = [
   './',
   './index.html',
