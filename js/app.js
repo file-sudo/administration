@@ -4,26 +4,17 @@ import { initAuth } from './auth.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
-/* --- приложения --- */
 const APPS = [
   { id: 'milk', name: 'Молоко — журнал', letter: 'М', color: 'linear-gradient(135deg,#8b5cf6,#a855f7)' },
   { id: 'calves', name: 'Телята', letter: 'Т', color: 'linear-gradient(135deg,#e11d48,#f43f5e)' },
   { id: 'work', name: 'Работа', letter: 'Р', color: 'linear-gradient(135deg,#0ea5e9,#38bdf8)' }
 ];
 
-/* --- пользователи (демо, потом в базе) --- */
-const USERS = {
-  'u-1001': { name: 'Иванов' },
-  'u-1002': { name: 'Николаев' },
-  'u-1003': { name: 'Озеров' },
-  'u-1004': { name: 'Сухарев' }
-};
-
 let activeAppId = null;
-let appEnabled = {};        // appId → bool
-let subscriptions = {};     // appId → { userId → expiresAt }
+let appEnabled = {};
+let subscriptions = {};
+let users = {};
 
-/* --- утилиты --- */
 function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -41,7 +32,6 @@ function statusOf(expires) {
   return { cls: 'ok', text: 'активна' };
 }
 
-/* --- загрузка из Firebase --- */
 function loadData() {
   const appsRef = ref(db, 'apps');
   onValue(appsRef, (snap) => {
@@ -55,9 +45,14 @@ function loadData() {
     subscriptions = snap.val() || {};
     renderAppList(); if (activeAppId) renderContent();
   });
+
+  const usersRef = ref(db, 'users');
+  onValue(usersRef, (snap) => {
+    users = snap.val() || {};
+    renderAppList(); if (activeAppId) renderContent();
+  });
 }
 
-/* --- rail --- */
 function renderRail() {
   const rail = $('#rail');
   rail.innerHTML = APPS.map(a => `
@@ -71,12 +66,12 @@ function renderRail() {
   });
 }
 
-/* --- список приложений --- */
 function renderAppList() {
   const list = $('#appList');
   list.innerHTML = APPS.map(a => {
     const enabled = appEnabled[a.id] ?? true;
     const subs = subscriptions[a.id] || {};
+    const appUsers = Object.values(users).filter(u => u.app === a.id);
     const activeSubs = Object.keys(subs).length;
     return `
       <div class="app-row ${a.id === activeAppId ? 'active' : ''}" data-row="${a.id}">
@@ -85,7 +80,7 @@ function renderAppList() {
           <div class="app-row-name">${a.name}
             <span class="status-tag ${enabled ? 'on' : 'off'}">${enabled ? 'вкл' : 'выкл'}</span>
           </div>
-          <div class="app-row-sub">Подписок: ${activeSubs} · пользователей: ${Object.keys(USERS).length}</div>
+          <div class="app-row-sub">Подписок: ${activeSubs} · пользователей: ${appUsers.length}</div>
         </div>
         <button class="switch ${enabled ? 'on' : ''}" data-switch="${a.id}"></button>
       </div>`;
@@ -104,7 +99,6 @@ function renderAppList() {
   });
 }
 
-/* --- открытие приложения --- */
 function openApp(id) {
   activeAppId = id;
   renderRail(); renderAppList();
@@ -117,7 +111,6 @@ function closeApp() {
   $('#contentScreen').classList.remove('open');
 }
 
-/* --- содержимое --- */
 function renderContent() {
   const app = APPS.find(a => a.id === activeAppId);
   if (!app) return;
@@ -125,15 +118,17 @@ function renderContent() {
 
   const body = $('#contentBody');
   const subs = subscriptions[app.id] || {};
+  const appUsers = Object.entries(users).filter(([uid, u]) => u.app === app.id);
 
-  const rows = Object.entries(USERS).map(([uid, u]) => {
+  const rows = appUsers.map(([uid, u]) => {
     const exp = subs[uid] || null;
     const st = statusOf(exp);
+    const displayName = u.name || 'Пользователь';
     return `
       <div class="user-row">
-        <div class="user-avatar">${u.name[0]}</div>
+        <div class="user-avatar">${displayName[0]}</div>
         <div style="flex:1; min-width:0;">
-          <div class="user-name">${u.name}</div>
+          <div class="user-name">${displayName}</div>
           <div class="user-sub">${uid} · подписка: ${exp ? fmtDate(exp) : 'нет'}</div>
         </div>
         <span class="badge ${st.cls}">${st.text}</span>
@@ -153,9 +148,8 @@ function renderContent() {
   });
 }
 
-/* --- модалка ключа --- */
 function openKeyModal(uid) {
-  const user = USERS[uid];
+  const user = users[uid];
   if (!user) return;
   const app = APPS.find(a => a.id === activeAppId);
 
@@ -191,7 +185,6 @@ function openKeyModal(uid) {
     const exp = $('#keyDate').value;
     if (!exp) return;
     const key = $('#sendBtn').dataset.key;
-    // пишем подписку и ключ в базу
     await update(ref(db, `subscriptions/${app.id}`), { [uid]: exp });
     await set(ref(db, `keys/${app.id}/${uid}`), {
       key, exp, issuedAt: new Date().toISOString()
@@ -207,7 +200,6 @@ $('#keyModal').addEventListener('click', (e) => {
 });
 $('#backBtn').addEventListener('click', closeApp);
 
-/* --- старт --- */
 initAuth(
   (user) => {
     console.log('Вошёл:', user.email);
