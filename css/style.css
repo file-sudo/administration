@@ -197,3 +197,19 @@ html, body {
   .rail-item { width: 44px; height: 44px; flex: 0 0 44px; }
   .content-screen { position: fixed; inset: 0; }
 }
+
+/* --- Экран входа --- */
+.auth-screen {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg-deep);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.auth-screen.open { display: flex; }
+.auth-card {
+  width: 100%; max-width: 360px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px;
+}
+.auth-card h2 { margin: 0 0 14px; font-size: 18px; }
+.auth-error { color: var(--err); font-size: 12.5px; min-height: 18px; margin-bottom: 8px; }
