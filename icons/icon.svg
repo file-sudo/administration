@@ -1,11 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Фон: тёмный уютный -->
   <rect width="512" height="512" rx="110" fill="#1e1f22"/>
-  <circle cx="256" cy="256" r="200" fill="#5865f2"/>
-  <circle cx="256" cy="256" r="160" fill="#4752c4"/>
-  <!-- шестерёнка -->
-  <g transform="translate(256 256)" fill="#fff">
-    <path d="M-14 -96 h28 l6 30 a66 66 0 0 1 24 10 l22 -20 20 20 -20 22 a66 66 0 0 1 10 24 l30 6 v28 l-30 6 a66 66 0 0 1 -10 24 l20 22 -20 20 -22 -20 a66 66 0 0 1 -24 10 l-6 30 h-28 l-6 -30 a66 66 0 0 1 -24 -10 l-22 20 -20 -20 20 -22 a66 66 0 0 1 -10 -24 l-30 -6 v-28 l30 -6 a66 66 0 0 1 10 -24 l-20 -22 20 -20 22 20 a66 66 0 0 1 24 -10 z"/>
-    <circle r="40" fill="#4752c4"/>
-    <circle r="16" fill="#fff"/>
+  <circle cx="256" cy="256" r="220" fill="#2b2d31"/>
+
+  <!-- Облачко/подушка сзади -->
+  <ellipse cx="256" cy="330" rx="170" ry="70" fill="#3b3d44"/>
+
+  <!-- Пледик/подушка -->
+  <path d="M120 330 Q256 270 392 330 Q410 380 256 400 Q102 380 120 330 Z" fill="#5865f2" opacity="0.85"/>
+
+  <!-- Сонная мордочка (круг) -->
+  <circle cx="256" cy="240" r="105" fill="#f2d9c9"/>
+  <!-- Щёчки -->
+  <circle cx="196" cy="262" r="18" fill="#f2a7a7" opacity="0.7"/>
+  <circle cx="316" cy="262" r="18" fill="#f2a7a7" opacity="0.7"/>
+
+  <!-- Закрытые глаза (дуги) -->
+  <path d="M198 232 Q216 246 234 232" fill="none" stroke="#1e1f22" stroke-width="7" stroke-linecap="round"/>
+  <path d="M278 232 Q296 246 314 232" fill="none" stroke="#1e1f22" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Ротик (сонный, маленький) -->
+  <path d="M246 274 Q256 282 266 274" fill="none" stroke="#1e1f22" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Подушка под головой -->
+  <path d="M150 310 Q256 270 362 310 Q378 350 256 362 Q134 350 150 310 Z" fill="#8b5cf6" opacity="0.9"/>
+
+  <!-- Z-z-z -->
+  <g fill="#d8b4fe" font-family="system-ui, Arial" font-weight="800">
+    <text x="330" y="150" font-size="46" transform="rotate(-12 330 150)">Z</text>
+    <text x="372" y="110" font-size="34" transform="rotate(-12 372 110)">z</text>
+    <text x="404" y="82" font-size="24" transform="rotate(-12 404 82)">z</text>
+  </g>
+
+  <!-- Чашка (еда/забота) -->
+  <g transform="translate(128 340)">
+    <ellipse cx="0" cy="26" rx="34" ry="8" fill="#1e1f22" opacity="0.6"/>
+    <path d="M-26 0 Q-26 26 0 26 Q26 26 26 0 Z" fill="#e879f9"/>
+    <path d="M-26 0 Q0 -8 26 0" fill="#f5d0fe"/>
+    <!-- пар -->
+    <path d="M-10 -10 Q-16 -20 -10 -30" fill="none" stroke="#d8b4fe" stroke-width="4" stroke-linecap="round"/>
+    <path d="M6 -10 Q0 -20 6 -30" fill="none" stroke="#d8b4fe" stroke-width="4" stroke-linecap="round"/>
   </g>
 </svg>
